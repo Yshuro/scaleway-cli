@@ -1,8 +1,10 @@
 package redis
 
 import (
+	"reflect"
+
 	"github.com/scaleway/scaleway-cli/v2/core"
-	"github.com/scaleway/scaleway-cli/v2/core/human"
+	humanv2 "github.com/scaleway/scaleway-cli/v2/core/human/v2"
 	"github.com/scaleway/scaleway-sdk-go/api/redis/v1"
 )
 
@@ -10,8 +12,6 @@ func GetCommands() *core.Commands {
 	cmds := GetGeneratedCommands()
 
 	cmds.MustFind("redis").Groups = []string{"database"}
-
-	human.RegisterMarshalerFunc(redis.Cluster{}, redisClusterGetMarshalerFunc)
 
 	cmds.Merge(core.NewCommands(clusterWaitCommand(), clusterConnectCommand()))
 	cmds.MustFind("redis", "cluster", "create").Override(clusterCreateBuilder)
@@ -24,6 +24,17 @@ func GetCommands() *core.Commands {
 	cmds.Merge(core.NewCommands(redisVersionSettingsCommand()))
 
 	cmds.Merge(core.NewCommands(clusterCockpitCommand()))
+
+	humanv2.RegisterLayout(reflect.TypeFor[redis.Cluster](), humanv2.Layout{
+		Sections: []humanv2.Section{
+			{Path: "Endpoints", Title: "Endpoints", Fields: []humanv2.Field{
+				{Path: "ID", Label: "ID"},
+				{Path: "Port", Label: "Port"},
+				{Path: "IPs", Label: "IPs"},
+			}},
+			{Path: "ACLRules", Title: "ACLRules"},
+		},
+	})
 
 	return cmds
 }
