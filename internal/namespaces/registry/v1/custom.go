@@ -30,24 +30,24 @@ func GetCommands() *core.Commands {
 	cmds.MustFind("registry", "image", "list").Override(imageListBuilder)
 
 	humanv2.RegisterEnumFormat(humanv2.EnumFormats[registry.NamespaceStatus]{
-		registry.NamespaceStatusReady:    humanv2.EnumFormat{Color: color.FgGreen},
-		registry.NamespaceStatusLocked:   humanv2.EnumFormat{Color: color.FgRed},
-		registry.NamespaceStatusError:    humanv2.EnumFormat{Color: color.FgRed},
-		registry.NamespaceStatusDeleting: humanv2.EnumFormat{Color: color.FgBlue},
+		registry.NamespaceStatusReady:    {Color: color.FgGreen},
+		registry.NamespaceStatusLocked:   {Color: color.FgRed},
+		registry.NamespaceStatusError:    {Color: color.FgRed},
+		registry.NamespaceStatusDeleting: {Color: color.FgBlue},
 	})
 
 	humanv2.RegisterEnumFormat(humanv2.EnumFormats[registry.ImageStatus]{
-		registry.ImageStatusReady:    humanv2.EnumFormat{Color: color.FgGreen},
-		registry.ImageStatusLocked:   humanv2.EnumFormat{Color: color.FgRed},
-		registry.ImageStatusError:    humanv2.EnumFormat{Color: color.FgRed},
-		registry.ImageStatusDeleting: humanv2.EnumFormat{Color: color.FgBlue},
+		registry.ImageStatusReady:    {Color: color.FgGreen},
+		registry.ImageStatusLocked:   {Color: color.FgRed},
+		registry.ImageStatusError:    {Color: color.FgRed},
+		registry.ImageStatusDeleting: {Color: color.FgBlue},
 	})
 
 	humanv2.RegisterEnumFormat(humanv2.EnumFormats[registry.TagStatus]{
-		registry.TagStatusReady:    humanv2.EnumFormat{Color: color.FgGreen},
-		registry.TagStatusLocked:   humanv2.EnumFormat{Color: color.FgRed},
-		registry.TagStatusError:    humanv2.EnumFormat{Color: color.FgRed},
-		registry.TagStatusDeleting: humanv2.EnumFormat{Color: color.FgBlue},
+		registry.TagStatusReady:    {Color: color.FgGreen},
+		registry.TagStatusLocked:   {Color: color.FgRed},
+		registry.TagStatusError:    {Color: color.FgRed},
+		registry.TagStatusDeleting: {Color: color.FgBlue},
 	})
 
 	return cmds
