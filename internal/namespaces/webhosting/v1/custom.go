@@ -1,8 +1,9 @@
 package webhosting
 
 import (
+	"github.com/fatih/color"
 	"github.com/scaleway/scaleway-cli/v2/core"
-	"github.com/scaleway/scaleway-cli/v2/core/human"
+	humanv2 "github.com/scaleway/scaleway-cli/v2/core/human/v2"
 	"github.com/scaleway/scaleway-sdk-go/api/webhosting/v1"
 )
 
@@ -11,20 +12,28 @@ func GetCommands() *core.Commands {
 
 	cmds.MustFind("webhosting").Groups = []string{"Domain & WebHosting"}
 
-	human.RegisterMarshalerFunc(
-		webhosting.HostingStatus(""),
-		human.EnumMarshalFunc(hostingStatusMarshalSpecs),
-	)
-	human.RegisterMarshalerFunc(
-		webhosting.DNSRecordsStatus(""),
-		human.EnumMarshalFunc(hostingDNSMarshalSpecs),
-	)
-	human.RegisterMarshalerFunc(
-		webhosting.NameserverStatus(""),
-		human.EnumMarshalFunc(nameserverMarshalSpecs),
-	)
+	humanv2.RegisterEnumFormat(humanv2.EnumFormats[webhosting.HostingStatus]{
+		webhosting.HostingStatusDeleting:   {Color: color.FgBlue},
+		webhosting.HostingStatusDelivering: {Color: color.FgBlue},
+		webhosting.HostingStatusError:      {Color: color.FgRed},
+		webhosting.HostingStatusLocked:     {Color: color.FgRed},
+		webhosting.HostingStatusReady:      {Color: color.FgGreen},
+	})
 
-	cmds.MustFind("webhosting", "offer", "list").Override(webhostingOfferListBuilder)
+	humanv2.RegisterEnumFormat(humanv2.EnumFormats[webhosting.DNSRecordStatus]{
+		webhosting.DNSRecordStatusValid:   {Color: color.FgGreen},
+		webhosting.DNSRecordStatusInvalid: {Color: color.FgRed},
+	})
+
+	humanv2.RegisterEnumFormat(humanv2.EnumFormats[webhosting.DNSRecordsStatus]{
+		webhosting.DNSRecordsStatusValid:   {Color: color.FgGreen},
+		webhosting.DNSRecordsStatusInvalid: {Color: color.FgRed},
+	})
+
+	humanv2.RegisterEnumFormat(humanv2.EnumFormats[webhosting.NameserverStatus]{
+		webhosting.NameserverStatusValid:   {Color: color.FgGreen},
+		webhosting.NameserverStatusInvalid: {Color: color.FgRed},
+	})
 
 	return cmds
 }
