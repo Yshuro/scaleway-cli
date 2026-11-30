@@ -1,18 +1,15 @@
 package object
 
 import (
-	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"reflect"
+
+	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/scaleway/scaleway-cli/v2/core"
-	"github.com/scaleway/scaleway-cli/v2/core/human"
+	humanv2 "github.com/scaleway/scaleway-cli/v2/core/human/v2"
 )
 
 func GetCommands() *core.Commands {
 	cmds := core.NewCommands()
-
-	human.RegisterMarshalerFunc(BucketResponse{}, bucketResponseMarshalerFunc)
-	human.RegisterMarshalerFunc(bucketInfo{}, bucketInfoMarshalerFunc)
-	human.RegisterMarshalerFunc(BucketGetResult{}, bucketGetResultMarshalerFunc)
-	human.RegisterMarshalerFunc(s3.ListBucketsOutput{}.Buckets, bucketMarshalerFunc)
 
 	if cmdObjectRoot := objectRoot(); cmdObjectRoot != nil {
 		cmds.Add(cmdObjectRoot)
@@ -82,6 +79,31 @@ func GetCommands() *core.Commands {
 	}
 
 	cmds.Add(bucketCockpitCommand())
+
+	humanv2.RegisterLayout(reflect.TypeFor[BucketResponse](), humanv2.Layout{
+		Sections: []humanv2.Section{
+			{Path: "SuccessResult", Main: true},
+			{Path: "BucketInfo", Title: "Bucket"},
+			{Path: "BucketInfo.Tags", Omittable: true, Title: "Tags"},
+			{Path: "BucketInfo.ACL", Omittable: true, Title: "Acl"},
+		},
+	})
+
+	humanv2.RegisterLayout(reflect.TypeFor[BucketGetResult](), humanv2.Layout{
+		Sections: []humanv2.Section{
+			{Path: "Tags", Omittable: true, Title: "Tags"},
+			{Path: "ACL", Omittable: true, Title: "Acl"},
+		},
+	})
+
+	humanv2.RegisterLayout(reflect.TypeFor[[]types.Bucket](), humanv2.Layout{
+		Sections: []humanv2.Section{
+			{Main: true, Fields: []humanv2.Field{
+				{Path: "Name", Label: "Name"},
+				{Path: "CreationDate", Label: "Creation Date"},
+			}},
+		},
+	})
 
 	return cmds
 }
