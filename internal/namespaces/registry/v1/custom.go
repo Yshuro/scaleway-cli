@@ -1,17 +1,12 @@
 package registry
 
 import (
+	"github.com/fatih/color"
 	"github.com/scaleway/scaleway-cli/v2/core"
-	"github.com/scaleway/scaleway-cli/v2/core/human"
+	humanv2 "github.com/scaleway/scaleway-cli/v2/core/human/v2"
 	"github.com/scaleway/scaleway-sdk-go/api/registry/v1"
 )
 
-// GetCommands returns registry commands.
-//
-// This function:
-// - Gets the generated commands
-// - Register handwritten marshalers
-// - Apply handwritten overrides (of Command.Run)
 func GetCommands() *core.Commands {
 	cmds := GetGeneratedCommands()
 
@@ -34,18 +29,26 @@ func GetCommands() *core.Commands {
 	cmds.MustFind("registry", "image", "get").Override(imageGetBuilder)
 	cmds.MustFind("registry", "image", "list").Override(imageListBuilder)
 
-	human.RegisterMarshalerFunc(
-		registry.NamespaceStatus(""),
-		human.EnumMarshalFunc(namespaceStatusMarshalSpecs),
-	)
-	human.RegisterMarshalerFunc(
-		registry.ImageStatus(""),
-		human.EnumMarshalFunc(imageStatusMarshalSpecs),
-	)
-	human.RegisterMarshalerFunc(
-		registry.TagStatus(""),
-		human.EnumMarshalFunc(tagStatusMarshalSpecs),
-	)
+	humanv2.RegisterEnumFormat(humanv2.EnumFormats[registry.NamespaceStatus]{
+		registry.NamespaceStatusReady:    humanv2.EnumFormat{Color: color.FgGreen},
+		registry.NamespaceStatusLocked:   humanv2.EnumFormat{Color: color.FgRed},
+		registry.NamespaceStatusError:    humanv2.EnumFormat{Color: color.FgRed},
+		registry.NamespaceStatusDeleting: humanv2.EnumFormat{Color: color.FgBlue},
+	})
+
+	humanv2.RegisterEnumFormat(humanv2.EnumFormats[registry.ImageStatus]{
+		registry.ImageStatusReady:    humanv2.EnumFormat{Color: color.FgGreen},
+		registry.ImageStatusLocked:   humanv2.EnumFormat{Color: color.FgRed},
+		registry.ImageStatusError:    humanv2.EnumFormat{Color: color.FgRed},
+		registry.ImageStatusDeleting: humanv2.EnumFormat{Color: color.FgBlue},
+	})
+
+	humanv2.RegisterEnumFormat(humanv2.EnumFormats[registry.TagStatus]{
+		registry.TagStatusReady:    humanv2.EnumFormat{Color: color.FgGreen},
+		registry.TagStatusLocked:   humanv2.EnumFormat{Color: color.FgRed},
+		registry.TagStatusError:    humanv2.EnumFormat{Color: color.FgRed},
+		registry.TagStatusDeleting: humanv2.EnumFormat{Color: color.FgBlue},
+	})
 
 	return cmds
 }
